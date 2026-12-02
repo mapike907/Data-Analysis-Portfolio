@@ -1,0 +1,26 @@
+{
+  "_captured_at": "2026-12-02T05:30:22.553840Z",
+  "_captured_run_id": "r_612b0f0980d143c68da30fb1064f9084",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set WORK.WEATHER has 98 observations and 9 variables.",
+    "NOTE: The data set WORK.THREE_IN has 15 observations and 7 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "Variable date already exists on file WORK.WEATHER_COMBO.",
+      "Variable maximum temperature (degf) already exists on file WORK.WEATHER_COMBO.",
+      "Variable precipitation (in) already exists on file WORK.WEATHER_COMBO.",
+      "Variable mean temperature (degf) already exists on file WORK.WEATHER_COMBO.",
+      "Variable minimum temperature (degf) already exists on file WORK.WEATHER_COMBO.",
+      "Variable snowfall (in) already exists on file WORK.WEATHER_COMBO.",
+      "Variable snow depth (in) already exists on file WORK.WEATHER_COMBO."
+    ]
+  }
+}

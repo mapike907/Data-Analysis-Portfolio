@@ -1,0 +1,167 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* the original script comes from Enterprise Guide, which runs with this option */
+4          options validvarname=any;
+NOTE: Option VALIDVARNAME changed to ANY.
+5
+6          /*******************************************/
+7          /* Snowfall in Anchorage		    	   */
+8          /* 										   */
+9          /* Written by M.Pike, 10/11/22			   */
+10         /* 									       */
+11         /* Outputs: weather.sasbdat7 for Tableau   */
+12         /*******************************************/
+13
+14
+15         /* Import data */;
+16
+17         DATA WORK.weather_anc;
+18             LENGTH
+19                 Date               8
+20                 'Maximum Temperature (degF)'n   8
+21                 'Precipitation (in)'n   8
+22                 'Mean Temperature (degF)'n   8
+23                 'Minimum Temperature (degF)'n   8
+24                 'Snowfall (in)'n   8
+25                 'Snow Depth (in)'n   8 ;
+26             FORMAT
+27                 Date             MMDDYY10.
+28                 'Maximum Temperature (degF)'n BEST2.
+29                 'Precipitation (in)'n BEST4.
+30                 'Mean Temperature (degF)'n BEST4.
+31                 'Minimum Temperature (degF)'n BEST3.
+32                 'Snowfall (in)'n BEST4.
+33                 'Snow Depth (in)'n BEST2. ;
+34             INFORMAT
+35                 Date             MMDDYY10.
+36                 'Maximum Temperature (degF)'n BEST2.
+37                 'Precipitation (in)'n BEST4.
+38                 'Mean Temperature (degF)'n BEST4.
+39                 'Minimum Temperature (degF)'n BEST3.
+40                 'Snowfall (in)'n BEST4.
+41                 'Snow Depth (in)'n BEST2. ;
+42             INFILE DATALINES DLM=',' MISSOVER DSD ;
+43             INPUT
+44                 Date             : ?? MMDDYY10.
+45                 'Maximum Temperature (degF)'n : ?? BEST2.
+46                 'Precipitation (in)'n : ?? COMMA4.
+47                 'Mean Temperature (degF)'n : ?? COMMA4.
+48                 'Minimum Temperature (degF)'n : ?? BEST3.
+49                 'Snowfall (in)'n : ?? COMMA4.
+50                 'Snow Depth (in)'n : ?? BEST2. ;
+51         DATALINES;
+150        ;
+151        RUN;
+NOTE: DATA WORK.WEATHER_ANC
+
+NOTE: Processing inline DATALINES (98 lines)
+
+NOTE: The data set WORK.WEATHER_ANC has 98 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+152
+153        /* Select for days with snowfall > 0 */;
+154
+155        DATA snow;
+156        	set work.weather_anc;
+157
+158        	if 'Snowfall (in)'n > 0 then output;
+159        RUN;
+NOTE: DATA WORK.SNOW
+
+
+NOTE: There were 98 observations read from the data set WORK.WEATHER_ANC.
+NOTE: The data set WORK.SNOW has 98 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+160
+161        DATA first_snow;
+162        	set snow;
+163
+164        	if date = '30Oct2011'd or date = '29Sep2012'd or date = '09Nov2013'd or date = '19Oct2014'd or
+165        		date = '29Sep2015'd or date = '20Oct2016'd or date = '21Oct2017'd or date = '29Oct2018'd or
+166        		date = '16Oct2019'd or date ='18Oct2020'd or date = '14Oct2021'd then first_snow = 1;
+167        	else first_snow = 0;
+168
+169        RUN;
+NOTE: DATA WORK.FIRST_SNOW
+
+
+NOTE: There were 98 observations read from the data set WORK.SNOW.
+NOTE: The data set WORK.FIRST_SNOW has 98 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+170
+171
+172        DATA three_in;
+173        	set work.weather_anc;
+174
+175        	if 'Snowfall (in)'n >= 3 then output;
+176
+177        RUN;
+NOTE: DATA WORK.THREE_IN
+
+
+NOTE: There were 98 observations read from the data set WORK.WEATHER_ANC.
+NOTE: The data set WORK.THREE_IN has 15 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+178
+179        DATA first_sig;
+180        	set three_in;
+181
+182        	if date = '06Nov2011'd or date = '08Dec2012'd or date = '10Nov2013'd or date = '20Oct2014'd or
+183        		date = '30Oct2015'd or date = '01Dec2016'd or date = '05Nov2017'd or date = '12Dec2018'd or
+184        		date = '16Nov2019'd or date = '08Nov2020'd or date = '11Nov2021'd then first3inches = 1;
+185        	else first3inches = 0;
+186        RUN;
+NOTE: DATA WORK.FIRST_SIG
+
+
+NOTE: There were 15 observations read from the data set WORK.THREE_IN.
+NOTE: The data set WORK.FIRST_SIG has 15 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+187
+188        PROC SQL;
+189        	create table weather_combo
+190
+191        	as select distinct *
+192        	from work.first_snow as p
+193        	left join work.first_sig q on p.date = q.date
+194        ;
+195        QUIT;
+NOTE: PROC SQL 
+
+WARNING: Variable date already exists on file WORK.WEATHER_COMBO.
+WARNING: Variable maximum temperature (degf) already exists on file WORK.WEATHER_COMBO.
+WARNING: Variable precipitation (in) already exists on file WORK.WEATHER_COMBO.
+WARNING: Variable mean temperature (degf) already exists on file WORK.WEATHER_COMBO.
+WARNING: Variable minimum temperature (degf) already exists on file WORK.WEATHER_COMBO.
+WARNING: Variable snowfall (in) already exists on file WORK.WEATHER_COMBO.
+WARNING: Variable snow depth (in) already exists on file WORK.WEATHER_COMBO.
+NOTE: Table WORK.WEATHER_COMBO created, with 98 rows and 9 columns.
+NOTE: PROC SQL statement used.
+196
+197
+198        DATA weather;
+199        	set weather_combo;
+200        	if first3inches = . then first3inches = 0;
+201        RUN;
+NOTE: DATA WORK.WEATHER
+
+
+NOTE: There were 98 observations read from the data set WORK.WEATHER_COMBO.
+NOTE: The data set WORK.WEATHER has 98 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+202
+203
+204        /** END OF CODE **/;

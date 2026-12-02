@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_ak_snowfall_first_snow",
+  "source_file": "Data Analysis & Viz/AK Snowfall Raffle/Weather.sas",
+  "source_blob_sha": "3c2fefca515cb659a29ffd02abea6aef9793cbe1",
+  "source_commit": "b64a666029f8f81d7c25e30994a5fa8818b473cd",
+  "notes": "Anchorage first-snow / first-3-inch-snow flags. Import step reads the CSV rows inline (datalines, 98 rows from weather_anc_2011_2021.csv) instead of the Enterprise Guide temp file; OPTIONS VALIDVARNAME=ANY added to autoexec as Enterprise Guide sets it. Analysis steps unchanged."
+}
