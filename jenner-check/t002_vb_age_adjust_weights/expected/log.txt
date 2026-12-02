@@ -1,0 +1,115 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Stand-in for covid.populations_allcounties_allages (county, age, total) */;
+5          DATA covid_populations_allcounties_allages;
+6          	input county :$12. age total;
+7          	datalines;
+38         ;
+39         RUN;
+NOTE: DATA covid_populations_allcounties_allages
+
+NOTE: Processing inline DATALINES (30 lines)
+
+NOTE: The data set covid_populations_allcounties_allages has 30 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+40         /* (8B) POPULATION WEIGHTS */;
+41
+42         DATA weights;
+43         	set covid_populations_allcounties_allages;
+44         	format age_group $25.;
+45         	if age >= 0 and age <= 4 then age_Group = '<5';
+46         		else if age >=5 and age <= 11 then age_Group = '5-11';
+47         		else if age >= 12 and age <= 19 then age_Group = '12-19';
+48         		else if age >= 20 and age <= 29 then age_Group = '20-29';
+49         		else if age >= 30 and age <= 39 then age_Group = '30-39';
+50         		else if age >= 40 and age <= 49 then age_Group = '40-49';
+51         		else if age >= 50 and age <= 59 then age_Group = '50-59';
+52         		else if age >= 60 and age <= 69 then age_Group = '60-69';
+53         		else if age >= 70 and age <= 79 then age_Group = '70-79';
+54         		else if age >= 80 then age_Group = '80+';
+55         RUN;
+NOTE: DATA WORK.WEIGHTS
+
+
+NOTE: There were 30 observations read from the data set covid_populations_allcounties_allages.
+NOTE: The data set WORK.WEIGHTS has 30 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+56
+57         PROC SQL;
+58         	create table sum_population_weights as
+59          	select 	county,
+60         			total,
+61         			age_group,
+62
+63         	sum(total) as total_age_group
+64
+65         	FROM work.weights
+66         	GROUP BY age_group;
+67         QUIT;
+NOTE: PROC SQL 
+
+NOTE: The query requires remerging summary statistics back with the original data.
+NOTE: Table WORK.SUM_POPULATION_WEIGHTS created, with 30 rows and 4 columns.
+NOTE: PROC SQL statement used.
+68
+69         DATA Pop_weights;
+70         	set sum_population_weights;
+71         	by age_group;
+72
+73         	if first.age_group then output;
+74         	drop county total;
+75         RUN;
+NOTE: DATA WORK.POP_WEIGHTS
+
+
+NOTE: There were 30 observations read from the data set WORK.SUM_POPULATION_WEIGHTS.
+NOTE: The data set WORK.POP_WEIGHTS has 10 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+76
+77         PROC SQL;
+78         	create table sum_population_weights as
+79          	select 	age_group,
+80         			total_age_group,
+81
+82         	sum(total_age_group) as total_pop
+83
+84         	FROM work.pop_weights;
+85
+86         QUIT;
+NOTE: PROC SQL 
+
+NOTE: The query requires remerging summary statistics back with the original data.
+NOTE: Table WORK.SUM_POPULATION_WEIGHTS created, with 10 rows and 3 columns.
+NOTE: PROC SQL statement used.
+87
+88         DATA Weights_calc;
+89         	set sum_population_weights;
+90
+91         	weight = total_age_group/total_pop;
+92         RUN;
+NOTE: DATA WORK.WEIGHTS_CALC
+
+
+NOTE: There were 10 observations read from the data set WORK.SUM_POPULATION_WEIGHTS.
+NOTE: The data set WORK.WEIGHTS_CALC has 10 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+93
+94         PROC PRINT data=weights_calc; RUN;
+NOTE: PROC PRINT data=WORK.WEIGHTS_CALC
+
+NOTE: PROC PRINT completed: 10 observations printed, 4 variables
+
+NOTE: There were 10 observations read from the data set WORK.WEIGHTS_CALC.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

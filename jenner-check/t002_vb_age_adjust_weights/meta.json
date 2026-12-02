@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_vb_age_adjust_weights",
+  "source_file": "Data Analysis & Viz/COVID-19 Coding/VB_Mono_Bivalent_Age_Adjustment.sas",
+  "source_blob_sha": "05d6a1444b60abeadd905e29a27e031717146293",
+  "source_commit": "b64a666029f8f81d7c25e30994a5fa8818b473cd",
+  "notes": "Section 8B (population age weights) of the age-adjustment program, with the ODBC table covid.populations_allcounties_allages replaced by a small mock data step (3 counties x 10 ages) and a PROC PRINT caller appended. Weight logic unchanged."
+}

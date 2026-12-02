@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-02T05:30:22.555165Z",
+  "_captured_run_id": "r_e725ed1913b7453f921ec84b28f93628",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.WEIGHTS_CALC has 10 observations and 4 variables.",
+    "NOTE: The data set WORK.POP_WEIGHTS has 10 observations and 2 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
